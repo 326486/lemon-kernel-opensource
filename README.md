@@ -1,5 +1,18 @@
 # 小柠檬内核源码仓库
 
+## 🚀 最新发布：LemonCore v1.10.0（2026-12-18）
+
+- 发布页：[Releases · v1.10.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.10.0)
+- 发布目录：[releases/v1.10.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.10.0)
+- 源码：[`LemonCore_v110.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.10.0/LemonCore_v110.c) ｜ aarch64 二进制：[`lemoncore_v110`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.10.0/lemoncore_v110) ｜ 完整包：[`lemon_full_v261218_public_v110.zip`](https://github.com/326486/lemon-kernel-opensource/releases/download/v1.10.0/lemon_full_v261218_public_v110.zip)
+- 本次更新（P0 五项）：共享内存上游工具缓存（60 s TTL + seqlock）、注册表哈希索引 + lean 哈希集、`errors_by_class` 11 类错误计数、`latency` 延迟分位、`kernel/search` 服务端工具检索
+- 实测：`/readyz` 约 47 ms → **1.5–2.4 ms**；全量 `tools/list` 约 32 ms → **5.4–6.8 ms**；精简 `tools/list` 约 37 ms → **3.2 ms**
+- 验证：门禁 quick / full 全链通过（0/5 段 FAIL，随机模糊 700/700 PASS）；既有方法/字段语义不变，仅新增字段与新方法
+- 校验：`lemoncore_v110` md5 `b57d351fd74b9f06d2e52544d9a3d1aa` ｜ `LemonCore_v110.c` md5 `c0d395ef90870701294820509fa62ff4` ｜ 完整包 md5 `71289d20e1760e90af5ac4840b1941bf`
+
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.10.0` 与 Releases 页为准。
+
+
 > 备份起始 2026-11-15 ｜ 文档最近校正 2026-11-23（计数与闭源声明按仓库实际核对）
 
 ## 这是什么
