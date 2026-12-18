@@ -1,0 +1,11 @@
+# LemonCore v1.13.1 (2026-12-18)
+#
+# == 生产构建（线上 8788 实际在跑的那份字节，设备系统 clang -O2，bionic 动态链接）==
+84a41c809034bdacef681b6095e6998e  lemoncore_v1131_prod          156128 B  <-- 生产 8788 正在使用
+#
+# == 静态构建（同源码，zig 0.17.1 aarch64-linux-musl，静态链接，换设备更好移植）==
+0f9751ac617ff9880f6464c9204133c4  lemoncore_v1131_aarch64       256872 B  （已在同一台设备验证启动/readyz/tools call）
+#
+# == 源码与打包 ==
+de01008a988a2d6ed80b14491c0dd029  LemonCore_v1131.c             225338 B
+8bdf4037e235f3a2d9dd3ec51fa0fe76  lemon_full_v261218_public_v1131.zip  308405 B
