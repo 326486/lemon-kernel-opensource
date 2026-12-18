@@ -1,16 +1,18 @@
 # 小柠檬内核源码仓库
 
-## 🚀 最新发布：LemonCore v1.10.0（2026-12-18）
+## 🚀 最新发布：LemonCore v1.11.0（2026-12-18）
 
-- 发布页：[Releases · v1.10.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.10.0)
-- 发布目录：[releases/v1.10.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.10.0)
-- 源码：[`LemonCore_v110.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.10.0/LemonCore_v110.c) ｜ aarch64 二进制：[`lemoncore_v110`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.10.0/lemoncore_v110) ｜ 完整包：[`lemon_full_v261218_public_v110.zip`](https://github.com/326486/lemon-kernel-opensource/releases/download/v1.10.0/lemon_full_v261218_public_v110.zip)
-- 本次更新（P0 五项）：共享内存上游工具缓存（60 s TTL + seqlock）、注册表哈希索引 + lean 哈希集、`errors_by_class` 11 类错误计数、`latency` 延迟分位、`kernel/search` 服务端工具检索
-- 实测：`/readyz` 约 47 ms → **1.5–2.4 ms**；全量 `tools/list` 约 32 ms → **5.4–6.8 ms**；精简 `tools/list` 约 37 ms → **3.2 ms**
-- 验证：门禁 quick / full 全链通过（0/5 段 FAIL，随机模糊 700/700 PASS）；既有方法/字段语义不变，仅新增字段与新方法
-- 校验：`lemoncore_v110` md5 `b57d351fd74b9f06d2e52544d9a3d1aa` ｜ `LemonCore_v110.c` md5 `c0d395ef90870701294820509fa62ff4` ｜ 完整包 md5 `71289d20e1760e90af5ac4840b1941bf`
+- 发布页：[Releases · v1.11.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.11.0)
+- 发布目录：[releases/v1.11.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.11.0)
+- 源码：[`LemonCore_v111.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.11.0/LemonCore_v111.c) ｜ aarch64 二进制：[`lemoncore_v111`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.11.0/lemoncore_v111) ｜ 完整包：[`lemon_full_v261218_public_v111.zip`](https://github.com/326486/lemon-kernel-opensource/raw/main/releases/v1.11.0/lemon_full_v261218_public_v111.zip)
+- 本次更新（稳定修正版）：**修 3 个真问题** —— ①工具统计表 512 槽单槽映射（1706 工具 430 桶碰撞、1646 工具统计串味）→ 4096 槽开放寻址 + 名字校验；②上游缓存刷新锁无自愈（刷新者崩溃后永久卡死、代际停奇数则上游能力整体失效）→ 租约锁 + 奇数代际自愈；③chunked 请求体跨 read 重复拼接（大请求被拼坏）→ 增量推进 + 未提交即回滚
+- 顺带修：指标 `rss_kb/fds` 原来测的是临时子进程（报 1028 KB / 4）→ 改测主进程（6016 KB / 5，与真实值一致）；`/readyz` 不再整包拷 523 KB 上游清单，**1.5–2.4 ms → 1.0–1.1 ms**
+- 新增可观测：每工具 `recent_p50/p95`、`errors_recent` 错误样本环、上游刷新 `ok/fail/ms/gen_repair`、`conns_peak`、`reloads`
+- 验证：单元测试 24/24；200 并发 ping 200/200（0.68 s，峰值 19 连接，无泄漏）；门禁 quick 全绿、full 五段全 PASS（随机模糊 700/700，退出码 0）
+- 校验：`lemoncore_v111` md5 `9642e7879bf8ab8b86d2e1441b3e9d1b` ｜ `LemonCore_v111.c` md5 `1c7e0df3f10434d8f91aa11c326be130` ｜ 完整包 md5 `83f17f57c4f3aa570cdad8321d002ec7`
+- 上一版：v1.10.0（P0 五项：共享内存上游缓存、注册表哈希索引、错误分类、延迟分位、`kernel/search`）—— 见 [releases/v1.10.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.10.0)
 
-> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.10.0` 与 Releases 页为准。
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.11.0` 与 Releases 页为准。
 
 
 > 备份起始 2026-11-15 ｜ 文档最近校正 2026-11-23（计数与闭源声明按仓库实际核对）
