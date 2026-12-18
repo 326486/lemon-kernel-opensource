@@ -1,0 +1,4 @@
+1c7e0df3f10434d8f91aa11c326be130  src/LemonCore_v111.c
+9642e7879bf8ab8b86d2e1441b3e9d1b  bin/lemoncore_v111
+875d9271cd440b3db1564a0e2056bd35  docs/发布说明.md
+347f90a2477e92894a6caf73e970fc40  docs/升级报告.md
