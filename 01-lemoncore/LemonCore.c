@@ -46,6 +46,7 @@ static const char *PROTOCOL_VERSION = "2025-06-18";
 static const char *CORE_NAME  = "小柠檬内核";
 static const char *CORE_VER   = "1.4.0";
 #define RELOAD_FLAG "/data/adb/lemon_core/.reload_req"
+#define RELOAD_FLAG_ALT "/data/adb/lemon_kernel/.reload_req"   /* 兼容：按插件目录习惯写标志也能触发 */
 #define MAX_CHILDREN 128
 #define MAX_BODY  (32u*1024*1024)
 #define MAX_OUT   (4u*1024*1024)
@@ -356,6 +357,37 @@ static void registry_load(void){
     int b = load_dir(LEGACY_DIR);
     pilot_register();
     fprintf(stderr,"[lemoncore] registry: plugins=%d legacy=%d total=%d\n",a,b,TN);
+}
+
+/* ---------- 热重载：插件目录内容变化自动感知 ----------
+ * 修复（贾爷V5 2026-12-10 反馈）：此前仅凭 /data/adb/lemon_core/.reload_req
+ * 单一标志触发重载，标志路径与插件目录(/data/adb/lemon_kernel/plugins)
+ * 来源不同，外部只改插件文件时容易漏掉。现主循环同时监视两个插件
+ * 目录的内容时间戳，文件增删改即自动重载；标志文件两处路径均认可。 */
+static time_t dir_stamp(const char *dir){
+    DIR *d = opendir(dir);
+    if(!d) return 0;
+    time_t mx = 0;
+    struct dirent *e;
+    while((e = readdir(d)) != NULL){
+        if(e->d_name[0]=='.') continue;
+        char p[512];
+        snprintf(p,sizeof p,"%s/%s",dir,e->d_name);
+        struct stat st;
+        if(stat(p,&st)==0){
+            time_t t = st.st_mtime > st.st_ctime ? st.st_mtime : st.st_ctime;
+            if(t > mx) mx = t;
+        }
+    }
+    closedir(d);
+    return mx;
+}
+static int reload_flags_present(void){
+    FILE *rf = fopen(RELOAD_FLAG,"r");
+    if(rf){ fclose(rf); unlink(RELOAD_FLAG); return 1; }
+    rf = fopen(RELOAD_FLAG_ALT,"r");
+    if(rf){ fclose(rf); unlink(RELOAD_FLAG_ALT); return 1; }
+    return 0;
 }/* ============================================================
  * 参数收集 / 命令构造 / 执行器
  * ============================================================ */
@@ -2133,10 +2165,18 @@ int main(int argc, char **argv){
             TN, UP_PORT, UP_ENABLED?"on":"off");
 
     long kids = 0;
+    time_t st_plugins = dir_stamp(PLUGIN_DIR), st_legacy = dir_stamp(LEGACY_DIR);
     for(;;){
         while(waitpid(-1,NULL,WNOHANG) > 0) kids--;
-        FILE *rf = fopen(RELOAD_FLAG,"r");
-        if(rf){ fclose(rf); unlink(RELOAD_FLAG); reg_clear(); registry_load(); }
+        if(reload_flags_present()){ reg_clear(); registry_load(); }
+        else{
+            time_t np = dir_stamp(PLUGIN_DIR), nl = dir_stamp(LEGACY_DIR);
+            if(np != st_plugins || nl != st_legacy){
+                st_plugins = np; st_legacy = nl;
+                reg_clear(); registry_load();
+                fprintf(stderr,"[lemoncore] hot-reload: plugin dir changed\n");
+            }
+        }
 
         struct pollfd lp[2];
         int n = 0;

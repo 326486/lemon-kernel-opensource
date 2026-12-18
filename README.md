@@ -1,5 +1,19 @@
 # 小柠檬内核源码仓库
 
+## 🚀 最新发布：LemonCore v1.13.0（2026-12-18）
+
+- 发布页：[Releases · v1.13.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.13.0)
+- 发布目录：[releases/v1.13.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.13.0)
+- 源码：[`LemonCore_v113.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.13.0/LemonCore_v113.c) ｜ 生产构建：[`lemoncore_v113_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.13.0/lemoncore_v113_prod) ｜ 静态构建：[`lemoncore_v113_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.13.0/lemoncore_v113_aarch64) ｜ 完整包：[`lemon_full_v261218_public_v113.zip`](https://github.com/326486/lemon-kernel-opensource/raw/main/releases/v1.13.0/lemon_full_v261218_public_v113.zip)
+- 本次更新（四个靶点，先量后改）：①`kernel/search` **索引化**（大小写不敏感匹配走 `memmem`，上游工具清单解析结果放进共享内存索引，不再每请求拷 473 KB 重解析）—— 真机 P50 **4.0–4.2 ms → 1.9–2.4 ms**；②只读文件类工具走**纯 C 直通**绕开 `fork + /system/bin/sh`，`sys_partitions` 13.4→**1.8 ms**、`dbg_task_info` 13.8→**1.2 ms**、`mem_stat` 139→**3.5 ms**（`mem_stat` 用 C 重写，输出与 `wc/awk/sort/uniq/grep` 管线逐字节相同）；③4 个协议健壮性缺陷修复 —— 请求行超长 **414**、`method` 超长 **400**、`Content-Length` 非法/重复冲突/与 `Transfer-Encoding` 并存 **400**、工具输出内嵌 NUL 按字节输出（`\u0000` 保留）；④上游 TCP 连接复用**实测否决**（connect 0.27 ms vs 上游调用 181 ms，收益 0.15%）
+- 兼容性：协议/路由/字段/工具注册不变；唯一行为变化是畸形 HTTP 请求从"静默截断容忍"改为显式 4xx。`LEMON_BLTIN=0` 可一键回到 v1.12.0 的纯 shell 路径
+- 验证：本地回归 **60/60**；真机三实例同机同语料对照（v1.12 / v1.13 关内建 / v1.13 开内建）；内建与 shell **14 个只读工具逐字节对拍一致**；门禁 quick/full 全 PASS（`EXIT=0`）；生产 8788 已部署，`rss 6432 KB / fds 5`（无增长）
+- 校验（**生产构建与静态构建分列**）：`lemoncore_v113_prod` = **线上那份** md5 `6566aba85e1b0c7c51f27e8efe28ee7d`（153704 B，设备 clang -O2 / bionic）｜ `lemoncore_v113_aarch64` = 静态构建 md5 `d1f5e36fbc42452e8da42f98db32a5fd`（254528 B，zig aarch64-musl）｜ `LemonCore_v113.c` md5 `d03010774ddf98f791be8b75eca1647b` ｜ 完整包 md5 `c19ddb93bc5c1e6a2f7e1013ff651db4`
+- 上一版：v1.12.0（常驻执行器评估：真机实测 0.69–0.81×，**默认关闭**；同时落地 `tools/list` 预构建、`kernel/batch`、`kernel/bench`）—— 见 [releases/v1.12.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.12.0)
+
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.13.0` 与 Releases 页为准。
+
+
 > 备份起始 2026-11-15 ｜ 文档最近校正 2026-11-23（计数与闭源声明按仓库实际核对）
 
 ## 这是什么
