@@ -1,0 +1,5 @@
+# LemonCore v1.12.0 (2026-12-18)
+5b95ee5d186c1ed5f82254892e2bac86  src/LemonCore_v112.c        194999 B
+77ec734e27986f30c4e2deb06ac87746  bin/lemoncore_v112_aarch64  249232 B  (aarch64 static, zig 0.17.1)
+# 生产 8788 实际部署的构建（Android 设备系统 clang -O2，bionic，动态链接）
+5ca3d7d3b0afd385985c400c3467f5eb  lemoncore_v112(device)      147272 B
