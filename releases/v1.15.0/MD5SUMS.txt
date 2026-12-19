@@ -1,0 +1,14 @@
+# LemonCore v1.15.0 (2026-12-19)
+#
+# == 生产构建（设备系统 clang -O2，bionic 动态链接；部署到 8788 用这份字节，已在 8788 线上）==
+01898e388e0b4511711497f050c386cc  lemoncore_v115_prod            179624 B  <-- 生产构建（设备 clang -O2；8788 在生产字节）
+#
+# == 静态构建（同源码，zig 0.17.1 aarch64-linux-musl，静态链接 stripped，换设备更好移植）==
+be0270e2f4758cd8a7d949caca92634e  lemoncore_v115_aarch64         279272 B  （影子 8899 对拍/soak 用这份）
+#
+# == 源码与打包 ==
+d52c88896714e3d9aaef5000bed279a2  LemonCore_v115.c               263495 B
+89899f3c7aa1e506bc252dbde327a98f  lemon_full_v261218_public_v115.zip  368298 B
+#
+# 另：deploy_v1150.sh、README.md、发布说明.md、升级报告.md 见 Release 附件 / 发布目录
+# 注：两份二进制同源码不同字节（_prod = 设备 clang 构建；_aarch64 = zig 静态构建，内嵌 __DATE__/__TIME__ 每次构建 md5 不同），不可混用。
