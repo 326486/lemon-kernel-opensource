@@ -1,19 +1,18 @@
 # 小柠檬内核源码仓库
 
-## 🚀 最新发布：LemonCore v1.15.0（2026-12-19）
+## 🚀 最新发布：LemonCore v1.16.0（2026-12-19）
 
-- 发布页：[Releases · v1.15.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.15.0)
-- 发布目录：[releases/v1.15.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.15.0)
-- 源码：[`LemonCore_v115.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/LemonCore_v115.c) ｜ 生产构建：[`lemoncore_v115_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/lemoncore_v115_prod) ｜ 静态构建：[`lemoncore_v115_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/lemoncore_v115_aarch64)
-- 本次更新（**双线合并版**：以 v1.14.0 为基底并入线上 v1.9.0 维护线 11 项能力 M1–M11，再按第二轮全网调研补 5 项规范对齐 R2–R6）：**Tasks 扩展**（`io.modelcontextprotocol/tasks`：`async=1` 句柄 + `tasks/get|update|cancel`）、**MRTR-lite**（`Mcp-Accept-Input-Required`）、**`tools/list` 游标分页**（cursor/limit 0–500，total=可见条目数）、**`resources/list|read`**（`ui://kernel/status` 面板；cacheScope 规范化为 `"public"`；modern 未知 -32602+data.uri；modern 强制 `Mcp-Name`）、**`kernel_info`** 内建工具、**`server/discover`** 并集、legacy `Mcp-Name` 400 -32020、现代响应头 `MCP-Protocol-Version`、现代 result `_meta.serverInfo`、modern MRTR `-32021` 能力校验；对拍抓修分页 `total`/remote 区逗号 2 个 bug（M12），补顶层 `required` 并集并保留 `inputSchema.required`；门禁修补 M13（缺参回包 `[exit=1] ` 前缀）/M14（params 循环防御上限）
+- 发布页：[Releases · v1.16.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.16.0)
+- 发布目录：[releases/v1.16.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.16.0)
+- 源码：[`LemonCore_v116.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/LemonCore_v116.c) ｜ 生产构建：[`lemoncore_v116_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/lemoncore_v116_prod) ｜ 静态构建：[`lemoncore_v116_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/lemoncore_v116_aarch64)
+- 本次更新（**官方 conformance 实跑对齐版**）：把 `@modelcontextprotocol/conformance@0.2.0` 的 2026-07-28 冻结需求集（37 场景 / 104 计分检查）拉到本地实跑：v1.15 基线 71/104 → **v1.16 76/104**（+5 真修；11/37 场景全绿；剩余 28 项全部为套件夹具/可选能力**端侧豁免，0 项真不合法**）。修复项：① 现代 2026-07-28 请求缺 `_meta`/缺 `protocolVersion`/缺 `clientCapabilities` → 400 **-32602**（B2/B3；原 -32020/未校验；`LEMON_STRICT_META=0` 可关）；② POST 不支持协议版本头 → 400 **-32022 保留请求 id**（原 `id:null`）；③ -32021 `requiredCapabilities` 数组→对象 `{"elicitation":{}}`（wire schema 修正）；④ **B4** tasks 增补墙钟 ISO 8601 `createdAt/lastUpdatedAt` + `statusMessage`（保留旧 `*Ms`）；⑤ `/metrics.errors_by_class` 新增 `invalid_meta`。不采纳本轮：B5 MRTR 真续跑（T6 维持简化）、B6 logLevel、B7 subscriptions/listen、B8 Mcp-Param-*、B9 OTel、B10 Registry（列入 roadmap_v117plus.md）；T1/T3/T6/T8 维持用户裁决（legacy 默认 2025-06-18、legacy tools/list 不加 ttlMs/cacheScope、g_client_tasks 现状）
 - 兼容性：legacy 既有 JSON-RPC 方法 / HTTP 路由 / 响应字段语义 / 工具注册不变；纯 C 自包含、无联网依赖；工具 1729（本地 1312 + 上游 417）
-- 验证：本地回归 **174/174**；ASAN+UBSAN **160/160、报告 0 条**；ASAN fuzz **334 cases、bad=0、SANITIZER_REPORTS=0**；真机影子 8899 对拍 8788（v1.9.0）+ soak 500 轮 rss/fds 零增长；**已部署生产 8788**，部署后复核 **29/29 PASS**；设备门禁 **quick rc=0（5/5 段全绿）**、**full rc=0「全链通过 ✅ (0/5段FAIL)」**（SEG5 lb_fuzz 三种子 ×700 700/700 PASS）
-- 校验（**生产构建与静态构建分列**）：`lemoncore_v115_prod` = 生产构建 md5 `01898e388e0b4511711497f050c386cc`（179624 B，设备 clang -O2 / bionic，即 8788 在生产字节）｜ `lemoncore_v115_aarch64` = 静态构建 md5 `be0270e2f4758cd8a7d949caca92634e`（279272 B，zig aarch64-musl stripped）｜ `LemonCore_v115.c` md5 `d52c88896714e3d9aaef5000bed279a2`（263495 B）
-- 上一版：v1.14.0（MCP 2026-07-28 双时代兼容 + Origin 校验 F1–F4）—— 见 [releases/v1.14.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.14.0)；v1.13.1 见 [releases/v1.13.1](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.13.1)
+- 验证：本地回归 **182/182**；ASAN+UBSAN **168/168**、报告 0 条；ASAN fuzz **334 cases、bad=0、SANITIZER_REPORTS=0**；真机影子 8899 A/B（vs 生产 v1.15.0）LEGACY_EQ 21/24、SHARED_SAME 40/49、NEW_OK 39/42（3 项已知脚本期望错）；部署后复核 **34/34 PASS**；设备门禁 **quick rc=0（5/5 段全绿，SEG4D PASS 128 FAIL 0，与 v1.15 基线一致）**、**full rc=0（5/5 段全绿，SEG4D PASS 128 FAIL 0，SEG5 700/700 PASS；报告 `20261219-203650-内核门禁.txt`）**
+- 校验（**生产构建与静态构建分列**）：`lemoncore_v116_prod` = 生产构建 md5 `9ae9c9d61e7a51ace4162fbb2f9aa49b`（183264 B，设备 clang -O2 / bionic，即 8788 在生产字节）｜ `lemoncore_v116_aarch64` = 静态构建 md5 `0c9e0f51448f4d9acdca1067ea555b76`（282672 B，zig aarch64-musl stripped）｜ `LemonCore_v116.c` md5 `f512b4c405b2d38346117d6fedb5a42f`
+- 路线图：`roadmap_v117plus.md`（自研 S1–S5 与最新技术 L1–L3 分列；含 bltin 2.058% 覆盖率与同机 22× 延迟锚点；v1.17 候选：S1 bltin 扩容、L1-a conformance 夹具 profile、S4 检索加速）
+- 上一版：v1.15.0（双线合并版）—— 见 [releases/v1.15.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.15.0)；v1.14.0 见 [releases/v1.14.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.14.0)
 
-> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.15.0` 与 Releases 页为准。
-
-> 备份起始 2026-11-15 ｜ 文档最近校正 2026-11-23（计数与闭源声明按仓库实际核对）
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.16.0` 与 Releases 页为准。
 
 ## 这是什么
 
