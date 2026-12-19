@@ -1,0 +1,18 @@
+# LemonCore v1.19.0 (2026-12-19)
+#
+# == 生产构建（8788 在线字节；本版=NDK clang API28 aarch64 static 同字节）==
+67e23a9cd1fa399f547ad803af678773  lemoncore_v119_prod                      786752 B  <-- 生产构建（8788 在线字节；与静态构建同字节）
+#
+# == 静态构建（NDK r28 aarch64-linux-android28-clang -O2 -static -s）==
+67e23a9cd1fa399f547ad803af678773  lemoncore_v119_aarch64                   786752 B  （真机影子/部署同源字节）
+#
+# == 源码与打包 ==
+c1e2f98b5a01f0ede4852059bf830188  LemonCore_v119.c                         444972 B
+4a26eb974fa3b5232654bcfefa9fccbd  lemon_full_v261218_public_v119.zip      922037 B
+#
+# == 文档 ==
+bff7166cb779869652bbfb48302f838d  README.md                                8295 B
+c5e5f852ced393e823662cefaf3e0d1c  升级报告.md                                  5694 B
+8768a3e7fb57eb7b5336adfcda9d60c5  发布说明.md                                  2253 B
+#
+# 注：本版两份二进制同字节（同一 NDK 静态构建已部署生产并完成全部实测）；MD5 分列生产构建/静态构建各行。
