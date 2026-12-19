@@ -1,0 +1,18 @@
+# LemonCore v1.17.0 (2026-12-19)
+#
+# == 生产构建（8788 在线字节；本版=zig aarch64-musl 静态构建同字节）==
+206a1a3d17130c1c18b93d9016e355c1  lemoncore_v117_prod                      328032 B  <-- 生产构建（8788 在生产字节；与静态构建同字节）
+#
+# == 静态构建（zig aarch64-linux-musl -O2 -static -s，换设备更好移植）==
+206a1a3d17130c1c18b93d9016e355c1  lemoncore_v117_aarch64                   328032 B  （真机影子/部署同源字节）
+#
+# == 源码与打包 ==
+ad28c8a987bbe60fab53141ba8e07a8b  LemonCore_v117.c                         326586 B
+ff00eebdd1c848b6006d9028dc381413  lemon_full_v261218_public_v117.zip      482005 B
+#
+# == 文档 ==
+712cd94c823352e8e181063f15fad9d2  README.md                                19173 B
+a1d5f670cf739c0c071e70980f6acb83  升级报告.md                                  8006 B
+e46899d81427797c9c3967af846134e7  发布说明.md                                  2554 B
+#
+# 注：本版两份二进制同字节（同一 zig 静态构建已部署生产并完成全部实测）；MD5 分列生产构建/静态构建各行。
