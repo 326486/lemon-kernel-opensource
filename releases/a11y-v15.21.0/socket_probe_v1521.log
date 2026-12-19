@@ -1,0 +1,12 @@
+ping (0.7376559951808304, {'ok': 1, 'pong': 1, 'ver': '15.21.0-sock', 'pid': 12261})
+noauth (0.10859401663765311, {'ok': 0, 'err': 'unauthorized'})
+badauth (0.07234400254674256, {'ok': 0, 'err': 'unauthorized'})
+ping30 p50=0.06ms p95=0.12ms
+sock 0.36744799581356347 OK sock name=lemon.a11y alive=1 req=73 err=5 status=listen=lemon.a11y pid=12261 ts=1797672085198
+sem 34.7 OK sdk=36 api=getChecked=1,isFieldRequired=1,getExpandedState=1,getSupplementalDescription=1,getLabeledByList=1 nodes=153 checked=0 required=0 expanded=0 supp=0 multiLabel=0
+entities 13.8 1 OK {"pkg":"com.larus.nova","sig":-243366577,"w":1272,"h":2800,"a11y":10,"vis":-1,"entities":[{"i":0,
+quiet {'ok': 1, 'op': 'waitquiet', 'ms': 81, 'out': 'OK quiet 81ms ev=0 quiet=80'}
+find 18.0 1 0|26,167,170,311||返回|com.larus.nova:id/back_icon|android.widget.ImageView|1|0|0|1|1
+
+deny {'ok': 0, 'err': 'readonly op not allowed'}
+

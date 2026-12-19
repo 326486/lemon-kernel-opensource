@@ -1,0 +1,10 @@
+353b495e81fb424e327f5d5c093776e1  a11y93.apk
+e0fc7267373162b0e5613564c4ec9a9f  a11y-src-15.21.0.zip
+381b135e1dad75694e1db848b4860d66  AndroidManifest-15.21.xml
+182e8a62381ab7ad5ece909bdd606e70  build.sh
+d47783d4dd3c6426b96b0df8d11fcd03  CHANGELOG-15.21.md
+cd7496217f00dc88c007e27f9f31d37a  ReaderService-15.21-sock.java
+c369208f8d6b92f46c6bddcb222c085e  README.md
+9127fdb3dbccc2a05cbce533aa1db3b8  regress_v1521_run.log
+f8c7ac2ea5eb843e39d37af293f0e3d2  socket_probe_v1521.log
+ec1a1718b3e495c98cb0794b9eceabfd  发布说明.md

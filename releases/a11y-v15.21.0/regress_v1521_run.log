@@ -1,0 +1,82 @@
+===== A. 基础（v1 原有）
+[PASS] heartbeat 版本
+[PASS] heartbeat 新鲜度 13s
+[PASS] selftest 连接+截图能力
+[PASS] dump XML+TSV (207 行)
+[PASS] find id=status_bar (13 条)
+[PASS] wait pkg=com.larus.nova
+[PASS] windows (3 个)
+[PASS] text 提取
+[PASS] screenshot 455787B
+[PASS] passive 开关
+===== B. v12.2 新增只读能力
+[PASS] doctor 诊断
+[PASS] brief 摘要
+[PASS] entities 实体
+[PASS] context 合并
+[PASS] sig 页面签名
+[PASS] hash 页面哈希
+[PASS] screen 屏幕信息
+[PASS] stats 统计
+[PASS] observe 事件流
+[PASS] policy 守卫词
+[PASS] scan 视觉框
+[PASS] visinfo 视觉明细
+[PASS] trace 追踪
+===== C. 负向参数校验（缺必填必须报错）
+[PASS] at 缺坐标报错
+[PASS] pasteat 缺参数报错
+[PASS] deeplink 缺uri报错
+[PASS] batch 缺seq报错
+[PASS] macro 缺name报错
+[PASS] guardat 缺坐标报错
+[PASS] 视觉引擎自检
+[PASS] 视觉缺模板报错
+[PASS] 纯色模板拒绝
+[PASS] tplbatch 缺spec报错
+[PASS] vismap 缺tpl报错
+[PASS] tapx 全空报错
+[PASS] tplcheck 模板体检
+[PASS] current 前台包
+[PASS] probe 结构探针
+[PASS] pagesig pHash
+[PASS] find 未知id 负向
+[PASS] open 缺pkg报错
+[PASS] entities/probe 一致性 n=153 e=48
+[PASS] stats ext 三元组
+[PASS] loopguard peek verdict
+[PASS] loopguard reset 清环
+[PASS] trace list 计数
+[PASS] pixsig 指纹
+[PASS] waitfor 未知文案超时
+[PASS] current/probe 包名一致 com.larus.nova
+[PASS] brief/current 包名一致
+[PASS] 截图/屏幕尺寸一致 1272x2800/1272x2659
+[PASS] pagesig 同帧 same=1
+[PASS] delta 未知mark 负向
+[PASS] windows 结构
+[PASS] waitgone 缺text 负向
+[PASS] scan/visinfo 框数一致 0/0
+[PASS] policy 守卫常开
+[PASS] doctor 电池可用
+[PASS] find 空参容错
+[PASS] global 未知动作 负向
+[PASS] unknown-op 显式回执
+[PASS] kbput/kbget 往返
+[PASS] kbget 未命中 NONE
+[PASS] do 连续坏步升级
+  [OK     ] entities     median x0.99 p95 x1.04
+  [OK     ] brief        median x1.19 p95 x1.11
+  [OK     ] sig          median x1.34 (+12.0ms tiny-slack) p95 ignored
+  [OK     ] hash         median x1.00 p95 x1.01
+  [OK     ] windows      median x0.95 p95 x0.92
+  [OK     ] screen       median x0.95 (+-0.9ms tiny-slack) p95 ignored
+  [OK     ] context      median x1.16 p95 x1.33
+  [OK     ] probe        median x0.68 (+-7.0ms tiny-slack) p95 ignored
+  [OK     ] pagesig      median x0.83 p95 x0.97
+  
+  ==> 总体: OK
+[PERF] OK (rc=0, reps=4, retry=0)
+-----------------------------
+RESULT 64/64 PASS, 0 FAIL PERF=OK
+
