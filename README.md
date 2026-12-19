@@ -1,19 +1,17 @@
 # 小柠檬内核源码仓库
 
-## 🚀 最新发布：LemonCore v1.14.0（2026-12-19）
+## 🚀 最新发布：LemonCore v1.15.0（2026-12-19）
 
-- 发布页：[Releases · v1.14.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.14.0)
-- 发布目录：[releases/v1.14.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.14.0)
-- 源码：[`LemonCore_v114.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.14.0/LemonCore_v114.c) ｜ 生产构建：[`lemoncore_v114_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.14.0/lemoncore_v114_prod) ｜ 静态构建：[`lemoncore_v114_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.14.0/lemoncore_v114_aarch64) ｜ 完整包：[`lemon_full_v261218_public_v114.zip`](https://github.com/326486/lemon-kernel-opensource/raw/main/releases/v1.14.0/lemon_full_v261218_public_v114.zip)
-- 本次更新（MCP **2026-07-28 双时代兼容 + Origin 校验**，一轮全网调研后采纳 4 项 F1–F4，legacy 2025-06-18 路径逐字节不变）：**F1** `Origin` 校验 —— 无 Origin / 回环（`localhost` `127.0.0.1` `[::1]` 任意端口）放行，其余一律 **HTTP 403** + `-32600 forbidden: origin not allowed`（GET/POST/OPTIONS 全查），`LEMON_ALLOWED_ORIGINS` 精确白名单逃生阀，计数 `bad_origin`；**F2** `MCP-Protocol-Version` 头校验 —— 未知/畸形/冲突头 → **400 + `-32022`**（`data.supported`/`requested`），`initialize` 协商新增回显 `2025-11-25`，计数 `bad_protocol_version`；**F3** 2026-07-28 现代模式最小闭环（同端口 dual-era）—— 头或 body `_meta` 判定，强制 版本头 / `_meta` / `Mcp-Method` / `Mcp-Name`（支持 `=?base64?…?=` 哨兵）一致否则 **400 `-32020`**，`server/discover`（`resultType:"complete"` + `supportedVersions` 五版 + `_meta.io.modelcontextprotocol/serverInfo` + `instructions` + `ttlMs` + `cacheScope`），结果注入 `"resultType":"complete"`，现代下 `ping`/`initialize`/未知方法 → **404 + `-32601`**，通知 202，计数 `header_mismatch`；**F4** 现代 `tools/list` 追加 `ttlMs:60000`·`cacheScope:"public"`（tools 数组与 legacy 一致），`Access-Control-Allow-Headers` 扩为 6 项，`/version` 追加 `supportedProtocols`/`modernProtocol`，`errors_by_class` 追加 3 字段
-- 兼容性：既有 JSON-RPC 方法 / HTTP 路由 / 响应字段语义 / 工具注册不变；纯 C 自包含、无联网依赖；仅新增字段与错误码
-- 验证：本地回归 **116/116**（legacy 28 项对旧二进制逐字节一致）；ASAN+UBSAN **102/102 PASS、报告 0 条**；ASAN fuzz **109 cases、bad=0、alive=True、SANITIZER_REPORTS=0**；真机影子 8899（v1.14.0）vs 8887（v1.13.1 基线）legacy 表面对拍 **28/28**、新特性 **41/41**、混合流量 soak 400 次计数逐项对账且 rss 不增长；静态构建同机 8888 smoke 通过
-- 状态如实说明：⚠️ **生产 8788 尚未替换**（部署前核查发现线上当前为另一条维护线的 v1.9.0，含 resources/tasks/MRTR/apps 扩展，直接覆盖会破坏既有方法面）；`kernel_gate.sh` 硬编码 8788 故本轮未跑门禁；`deploy_v1140.sh` 已备好（默认 DRY_RUN，`FORCE=1` 才覆盖，自动备份 + 健康检查 + 失败自动回滚），待裁决后执行
-- 校验（**生产构建与静态构建分列**）：`lemoncore_v114_prod` = 生产构建 md5 `9e6b1bcc290ada562e4f3b7af66bcd69`（163056 B，设备 clang -O2 / bionic，待部署）｜ `lemoncore_v114_aarch64` = 静态构建 md5 `2d1be9ec6a1caf30236bbe3a817158dc`（263568 B，zig aarch64-musl，已在同一台设备验证启动/readyz/discover/Origin 403/tools call）｜ `LemonCore_v114.c` md5 `391f904c8d8893b171e0e465416bf8af` ｜ 完整包 md5 `6d5464f0159af7cc3d03834d3e027303`（330785 B）
-- 上一版：v1.13.1（v1.13.0 只读审计修复版：直通非普通文件交回 shell、`mem_stat` 栈越界、UpIdx 发布顺序、TTL 刷新、输出封顶等 12 项）—— 见 [releases/v1.13.1](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.13.1)
+- 发布页：[Releases · v1.15.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.15.0)
+- 发布目录：[releases/v1.15.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.15.0)
+- 源码：[`LemonCore_v115.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/LemonCore_v115.c) ｜ 生产构建：[`lemoncore_v115_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/lemoncore_v115_prod) ｜ 静态构建：[`lemoncore_v115_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.15.0/lemoncore_v115_aarch64)
+- 本次更新（**双线合并版**：以 v1.14.0 为基底并入线上 v1.9.0 维护线 11 项能力 M1–M11，再按第二轮全网调研补 5 项规范对齐 R2–R6）：**Tasks 扩展**（`io.modelcontextprotocol/tasks`：`async=1` 句柄 + `tasks/get|update|cancel`）、**MRTR-lite**（`Mcp-Accept-Input-Required`）、**`tools/list` 游标分页**（cursor/limit 0–500，total=可见条目数）、**`resources/list|read`**（`ui://kernel/status` 面板；cacheScope 规范化为 `"public"`；modern 未知 -32602+data.uri；modern 强制 `Mcp-Name`）、**`kernel_info`** 内建工具、**`server/discover`** 并集、legacy `Mcp-Name` 400 -32020、现代响应头 `MCP-Protocol-Version`、现代 result `_meta.serverInfo`、modern MRTR `-32021` 能力校验；对拍抓修分页 `total`/remote 区逗号 2 个 bug（M12），补顶层 `required` 并集并保留 `inputSchema.required`；门禁修补 M13（缺参回包 `[exit=1] ` 前缀）/M14（params 循环防御上限）
+- 兼容性：legacy 既有 JSON-RPC 方法 / HTTP 路由 / 响应字段语义 / 工具注册不变；纯 C 自包含、无联网依赖；工具 1729（本地 1312 + 上游 417）
+- 验证：本地回归 **174/174**；ASAN+UBSAN **160/160、报告 0 条**；ASAN fuzz **334 cases、bad=0、SANITIZER_REPORTS=0**；真机影子 8899 对拍 8788（v1.9.0）+ soak 500 轮 rss/fds 零增长；**已部署生产 8788**，部署后复核 **29/29 PASS**；设备门禁 **quick rc=0（5/5 段全绿）**、**full rc=0「全链通过 ✅ (0/5段FAIL)」**（SEG5 lb_fuzz 三种子 ×700 700/700 PASS）
+- 校验（**生产构建与静态构建分列**）：`lemoncore_v115_prod` = 生产构建 md5 `01898e388e0b4511711497f050c386cc`（179624 B，设备 clang -O2 / bionic，即 8788 在生产字节）｜ `lemoncore_v115_aarch64` = 静态构建 md5 `be0270e2f4758cd8a7d949caca92634e`（279272 B，zig aarch64-musl stripped）｜ `LemonCore_v115.c` md5 `d52c88896714e3d9aaef5000bed279a2`（263495 B）
+- 上一版：v1.14.0（MCP 2026-07-28 双时代兼容 + Origin 校验 F1–F4）—— 见 [releases/v1.14.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.14.0)；v1.13.1 见 [releases/v1.13.1](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.13.1)
 
-> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.14.0` 与 Releases 页为准。
-
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.15.0` 与 Releases 页为准。
 
 > 备份起始 2026-11-15 ｜ 文档最近校正 2026-11-23（计数与闭源声明按仓库实际核对）
 
