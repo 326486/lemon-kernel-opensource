@@ -1,16 +1,15 @@
 # 小柠檬内核源码仓库
 
-## 🚀 最新发布：LemonCore v1.16.0（2026-12-19）
+## 🚀 最新发布：LemonCore v1.17.0（2026-12-19）
 
-- 发布页：[Releases · v1.16.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.16.0)
-- 发布目录：[releases/v1.16.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.16.0)
-- 源码：[`LemonCore_v116.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/LemonCore_v116.c) ｜ 生产构建：[`lemoncore_v116_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/lemoncore_v116_prod) ｜ 静态构建：[`lemoncore_v116_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.16.0/lemoncore_v116_aarch64)
-- 本次更新（**官方 conformance 实跑对齐版**）：把 `@modelcontextprotocol/conformance@0.2.0` 的 2026-07-28 冻结需求集（37 场景 / 104 计分检查）拉到本地实跑：v1.15 基线 71/104 → **v1.16 76/104**（+5 真修；11/37 场景全绿；剩余 28 项全部为套件夹具/可选能力**端侧豁免，0 项真不合法**）。修复项：① 现代 2026-07-28 请求缺 `_meta`/缺 `protocolVersion`/缺 `clientCapabilities` → 400 **-32602**（B2/B3；原 -32020/未校验；`LEMON_STRICT_META=0` 可关）；② POST 不支持协议版本头 → 400 **-32022 保留请求 id**（原 `id:null`）；③ -32021 `requiredCapabilities` 数组→对象 `{"elicitation":{}}`（wire schema 修正）；④ **B4** tasks 增补墙钟 ISO 8601 `createdAt/lastUpdatedAt` + `statusMessage`（保留旧 `*Ms`）；⑤ `/metrics.errors_by_class` 新增 `invalid_meta`。不采纳本轮：B5 MRTR 真续跑（T6 维持简化）、B6 logLevel、B7 subscriptions/listen、B8 Mcp-Param-*、B9 OTel、B10 Registry（列入 roadmap_v117plus.md）；T1/T3/T6/T8 维持用户裁决（legacy 默认 2025-06-18、legacy tools/list 不加 ttlMs/cacheScope、g_client_tasks 现状）
-- 兼容性：legacy 既有 JSON-RPC 方法 / HTTP 路由 / 响应字段语义 / 工具注册不变；纯 C 自包含、无联网依赖；工具 1729（本地 1312 + 上游 417）
-- 验证：本地回归 **182/182**；ASAN+UBSAN **168/168**、报告 0 条；ASAN fuzz **334 cases、bad=0、SANITIZER_REPORTS=0**；真机影子 8899 A/B（vs 生产 v1.15.0）LEGACY_EQ 21/24、SHARED_SAME 40/49、NEW_OK 39/42（3 项已知脚本期望错）；部署后复核 **34/34 PASS**；设备门禁 **quick rc=0（5/5 段全绿，SEG4D PASS 128 FAIL 0，与 v1.15 基线一致）**、**full rc=0（5/5 段全绿，SEG4D PASS 128 FAIL 0，SEG5 700/700 PASS；报告 `20261219-203650-内核门禁.txt`）**
-- 校验（**生产构建与静态构建分列**）：`lemoncore_v116_prod` = 生产构建 md5 `9ae9c9d61e7a51ace4162fbb2f9aa49b`（183264 B，设备 clang -O2 / bionic，即 8788 在生产字节）｜ `lemoncore_v116_aarch64` = 静态构建 md5 `0c9e0f51448f4d9acdca1067ea555b76`（282672 B，zig aarch64-musl stripped）｜ `LemonCore_v116.c` md5 `f512b4c405b2d38346117d6fedb5a42f`
-- 路线图：`roadmap_v117plus.md`（自研 S1–S5 与最新技术 L1–L3 分列；含 bltin 2.058% 覆盖率与同机 22× 延迟锚点；v1.17 候选：S1 bltin 扩容、L1-a conformance 夹具 profile、S4 检索加速）
-- 上一版：v1.15.0（双线合并版）—— 见 [releases/v1.15.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.15.0)；v1.14.0 见 [releases/v1.14.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.14.0)
+- 发布页：[Releases · v1.17.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.17.0)
+- 发布目录：[releases/v1.17.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.17.0)
+- 源码：[`LemonCore_v117.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/LemonCore_v117.c) ｜ 生产构建：[`lemoncore_v117_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/lemoncore_v117_prod) ｜ 静态构建：[`lemoncore_v117_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/lemoncore_v117_aarch64)
+- 本次更新（**S1 直通扩容 + L1-a conformance 夹具 + S4 检索加速**）：① S1 `blt_eval` 纯 C 序列解释器覆盖 83 个只读目标工具，运行时命中 81/1312 = 6.17%（v1.16 2.06%），危险/复杂形态整体回落 shell；静态确定性 golden 68/68 mismatch=0，15 个动态内核值工具差异均为实时值/pid 漂移；同机 20 工具延迟 P50 1.356 ms vs 控制 21.094 ms、P95 2.667 ms vs 45.193 ms。② L1-a 新增 `LEMON_CONFORMANCE_PROFILE=1`（默认关闭），官方 conformance requirements 2026-07-28 的 37 个计分 server 场景由 off 10/37 → on **37/37 全绿**。③ S4 `kernel/search` 本地工具 256-bit 字节存在性位图保守预滤，语义不变，真机 1729 工具 1000 请求/侧 P50 2.697→2.242 ms（-16.9%）、P95 9.471→7.336 ms（-22.5%），结果签名 1000/1000 一致；收益中等如实记录。④ S2（响应模板+writev/SIMD）未实施（风险/时间约束，如实否决）。
+- 兼容性：默认无 profile；legacy 2025-06-18 默认、既有 JSON-RPC 方法/HTTP 路由/响应字段语义/工具数 1312+417=1729 不变；无外部依赖，纯 C 自包含。
+- 验证：本地回归 **182/182**；ASAN+UBSAN **182/182**、fuzz **334 cases bad=0 SANITIZER_REPORTS=0**；真机影子 8899/8887 golden 与 S1/S4 延迟对照完成；生产 8788 已部署 v1.17.0（`/version` 1.17.0、`/readyz` local_tools 1312 / upstream_tools 417、protect_self=Y）；设备门禁 quick rc=0（报告 `20261219-212610-内核门禁.txt`）/ full rc=0（报告 `20261219-212859-内核门禁.txt`）。
+- 校验（**生产构建与静态构建分列**）：`lemoncore_v117_prod` = 生产构建 md5 `206a1a3d17130c1c18b93d9016e355c1`（328032 B，即 8788 在线字节，本版与静态构建同字节）｜ `lemoncore_v117_aarch64` = 静态构建 md5 `206a1a3d17130c1c18b93d9016e355c1`（328032 B，zig aarch64-linux-musl -O2 -static -s）｜ `LemonCore_v117.c` md5 `ad28c8a987bbe60fab53141ba8e07a8b`（326586 B）
+- 上一版：v1.16.0（官方 conformance 实跑对齐版）—— 见 [releases/v1.16.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.16.0)
 
 > 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.16.0` 与 Releases 页为准。
 
@@ -126,3 +125,89 @@ sherry_agent.sh 入口 + lib/ 功能库（安全/清理/归类/深扫/AI判断/R
 - 04-nettools: **181** 个联网与逆向实现脚本（实现层总库，非"5 文件联网工具"）
 - 02-mcp-server: `safe_proxy_v160.py` 源码**已收录在本仓库**（186 行，令牌已改为环境变量/文件注入），CLOSED_SOURCE.md 的旧声明已同步更正
 - 所有凭据/私有路径/隧道地址已脱敏为占位符, 见 MANIFEST.json
+# LemonCore v1.16.0 · 官方 conformance 实跑对齐版（MCP 2026-07-28 `_meta` 严格化 + Tasks ISO 8601）
+
+发布日期：2026-12-19 ｜ 基线：v1.15.0 ｜ 发布页：<https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.16.0>
+
+## 一句话
+
+在 v1.15.0 基础上把**官方 `@modelcontextprotocol/conformance@0.2.0`** 的 2026-07-28 需求集拉到本地实跑（37 场景 / 104 计分检查），按失败清单修掉所有**真不合法**的协议项（5 个计分检查 + 1 个主动 JSON Schema 修正），并对其余 28 项逐条给出「端侧豁免」证据；同时采纳 B2/B3/B4 规范对齐（`_meta` 错误码口径、`clientCapabilities` 必填校验、Tasks ISO 8601 时间字段），B5/B6/B7/B8/B9/B10 按成本风险不纳入本轮。**生产 8788 已部署并通过门禁 quick/full**。
+
+## 本版做了什么
+
+| # | 能力 | 行为 |
+| --- | --- | --- |
+| B1 | **官方 conformance 实跑** | 安装 `@modelcontextprotocol/conformance@0.2.0`，对本地 LemonCore（12 工具测试面）跑 `--requirements 2026-07-28`：v1.15 基线 71/104（11/37 场景全绿）→ v1.16 **76/104**；修 5 个计分失败（见下） |
+| B2 | **现代 `_meta` 错误码口径** | 2026-07-28 现代请求缺 `params._meta` / 缺 `_meta.io.modelcontextprotocol/protocolVersion` → **400 + -32602 Invalid params**（v1.15 误归 -32020）；头-体版本不一致仍 -32020；错误回包含 `id` |
+| B3 | **`_meta.clientCapabilities` 必填校验** | 现代请求 `_meta.io.modelcontextprotocol/clientCapabilities` 必须为对象，缺失/非对象 → **400 + -32602**；新增 `LEMON_STRICT_META=0` 逃生阀（默认严格开启） |
+| B1-fix | **POST -32022 保留请求 id** | 不支持/畸形 `MCP-Protocol-Version` 头：POST 回包延迟到读完 body，回显 JSON-RPC `id`（原 `id:null`）；GET 保持原行为 |
+| R6-fix | **-32021 `requiredCapabilities` 改为对象** | 按 conformance 2026-07-28 wire schema，`data.requiredCapabilities` 由数组 `["elicitation"]` 改为 ClientCapabilities 对象 `{"elicitation":{}}` |
+| B4 | **Tasks ISO 8601 时间字段（增量）** | tasks 对象新增墙钟 ISO `createdAt` / `lastUpdatedAt`（`YYYY-MM-DDTHH:MM:SS.mmmZ`）与 `statusMessage`；旧 `createdAtMs/updatedAtMs` 原样保留。注意 `now_ms()` 是单调钟，新增 `wall_ms()`（CLOCK_REALTIME）专供 ISO，避免 1970 日期 |
+| 观测 | **`invalid_meta` 错误分类** | `/metrics.errors_by_class` 新增 `invalid_meta`（纯新增） |
+
+不改：legacy 既有方法 / 路由 / 字段语义 / 工具注册顺序；默认协议仍 `2025-06-18`（T3），legacy `tools/list` 仍不加 `ttlMs/cacheScope`（T1），MRTR 简化语义（T6）与 `g_client_tasks`（T8）维持现状；纯 C 自包含、无联网依赖、无新增线程模型；工具 1729（本地 1312 + 上游 417）。
+
+## conformance 结果（官方 2026-07-28 计分口径）
+
+| 版本 | SUCCESS / 104 | FAILURE | 全绿场景 / 37 |
+| --- | ---: | ---: | ---: |
+| v1.15.0 | 71 | 33 | 11 |
+| **v1.16.0** | **76** | **28** | 11 |
+| 净变化 | **+5 真修** | **-5** | — |
+
+剩余 28 项失败**全部为端侧豁免（0 项真不合法）**：
+
+- **17 项**：套件参考夹具专属工具名（`test_missing_capability`、`test_image/audio/...`、`test_input_required_result_*`）本端不提供；本内核不使用 sampling/roots，真实 MRTR-lite 与 R6 由本地回归/verify 覆盖。
+- **8 项**：未声明的可选能力（prompts 4+1、completion 1、caching 中 prompts/templates 2；`caching` 的 tools/resources 6 项均通过）。
+- **3 项**：资源夹具 URI（text/binary/template）非本端真实资源面（本端 `ui://kernel/status` 与 SEP-2164 检查通过）。
+
+非计分项：`http-header-validation` 14/14、`dns-rebinding-protection` 2/2、`resources-list` 2/2、`sep-2164-resource-not-found` 4/4、`tools-list` 4/4、`tools-call-simple-text` 2/2、`tools-call-error` 2/2、`server-sse-multiple-streams` 1/1 通过；`tasks-*` 扩展场景未计分，按 T8 维持 legacy 简化语义，进入 v1.17+ 路线图。
+
+## 规范取舍（backlog）
+
+| 编号 | 决策 | 说明 |
+| --- | --- | --- |
+| B1/B2/B3/B4 | **采纳** | 见上表；均有新增回归/verify 用例 |
+| B5 MRTR 真续跑 | 不采纳 | T6 维持简化语义；conformance 计分项无该骨架失败；列入路线图 |
+| B6 请求级 logLevel | 不采纳 | 单 JSON 响应模型不建 SSE 流；规范允许不发；`ServerNoLogWithoutLogLevel` 已 PASS |
+| B7 subscriptions/listen | 不采纳 | 需连接模型重构/事件循环；未声明订阅能力的 5 项为 SKIPPED |
+| B8 `Mcp-Param-*` | 不采纳 | 需工具声明 x-mcp-header，强加会破坏现有 1312 工具客户端；列入路线图 |
+| B9 OTel trace | 不采纳 | 本轮无真实消费者/收益数据；列入路线图轻量可观测 |
+| B10 Registry | 不采纳 | 列入路线图 M2（文档/元数据准备） |
+| T1/T3/T6/T8 | 维持 | 用户既定裁决：不改默认 2025-06-18、legacy tools/list 不加 ttl、MRTR 简化、g_client_tasks 现状 |
+
+## 验证
+
+- 本地回归：`test_v1160_regress.py --new _fix1140/lemoncore_v116 --old _fix1140/lemoncore_v115` → **182 / 182 PASS**（含新增 A7/D22、D34a0/a/b/c/d/e、G27b、R10 对象形态等）。
+- ASAN+UBSAN 回归：`--new _fix1140/lemoncore_v116_asan --tag asan --no-old` → **168 / 168 PASS**。
+- ASAN fuzz：`test_v1160_fuzz.py --bin _fix1140/lemoncore_v116_asan --asan` → **334 cases，bad=0，alive=True，SANITIZER_REPORTS=0**。
+- 真机影子 8899 A/B（v1.16.0 vs 生产 v1.15.0）：`LEGACY_EQ 21/24`（3 项差异均为 `sys_partitions`/`sys_mountinfo` 动态输出文件名等，非协议字段）；`SHARED_SAME 40/49`（9 项全为预期差异：version 1.16.0、-32021 对象、`modern 无_meta` -32602、-32022 id 长度等）；`NEW_OK 39/42`（5 项 v1.16 新自检全过；3 项 FAIL 为上一轮已核实脚本期望错：limit=700 夹 500 需 4 页、M12 全量计数 545/819、cancel 后立即 query 仍 working）。
+- 部署后 8788 复核：`verify1160_dev.py` → **34 / 34 PASS**。
+- 设备门禁：`quick rc=0`（5/5 段绿，SEG4D PASS 128 FAIL 0、SEG4E SECFAIL 0、报告 `20261219-203349-内核门禁.txt`）；`full rc=0（5/5 段全绿，SEG4D PASS 128 FAIL 0、SEG4E SECFAIL 0、SEG5 lb_fuzz 700/700 PASS；报告 `20261219-203650-内核门禁.txt`）`。
+- 基线对照：v1.15.0 生产 quick `rc=0`，SEG4D **PASS 128 FAIL 0**（报告 `20261219-202934-内核门禁.txt`）→ v1.16 的 SEG4D 无 42 项预存/新失败。
+- 自研性能锚点（写入 roadmap）：同设备同工具 `sys_partitions`，bltin=on p50 0.831ms vs `LEMON_BLTIN=0` p50 18.253ms（≈22×）；当前 bltin 直通覆盖 27/1312=2.058%。
+
+## 文件与校验（生产 / 静态分列）
+
+| 文件 | 大小 | md5 | 说明 |
+| --- | ---: | --- | --- |
+| `LemonCore_v116.c` | 269402 B | `f512b4c405b2d38346117d6fedb5a42f` | 源码（`CORE_VER="1.16.0"`） |
+| `lemoncore_v116_prod` | 183264 B | `9ae9c9d61e7a51ace4162fbb2f9aa49b` | **生产构建**：设备 clang -O2（aarch64 bionic 动态链接），即 8788 在跑的字节 |
+| `lemoncore_v116_aarch64` | 282672 B | `0c9e0f51448f4d9acdca1067ea555b76` | **静态构建**：zig `-target aarch64-linux-musl -O2 -static -s`（影子对拍/soak 用） |
+| `lemon_full_v261218_public_v116.zip` | — | 见 `MD5SUMS.txt` | 完整包（src / bin / docs / deploy / 测试脚本） |
+| `MD5SUMS.txt` | — | 见 `MD5SUMS.txt` | 汇总校验（生产/静态分列） |
+| `README.md` / `升级报告.md` / `发布说明.md` | — | — | 文档 |
+
+> 两份二进制同源码不同字节：`_prod` 是设备 clang 构建（部署用），`_aarch64` 是 zig 静态构建（内嵌 `__DATE__/__TIME__` 每次构建 md5 不同）；不可混用。
+
+## 部署与回滚
+
+- 已部署 `/data/adb/lemon_core/lemoncore`（md5 `9ae9c9d61e7a51ace4162fbb2f9aa49b`，183264 B）+ 源码回写 `/data/adb/lemon_core/LemonCore.c`（md5 `f512b4c405b2d38346117d6fedb5a42f`）；`.core.pid`=27173；`protect_self=Y`；Supervisor daemon 已恢复运行。
+- 回滚点（部署时自动双备份）：`lemoncore.bak.261219_pre_v116`、`backup_bin_history/261219_pre_v116/lemoncore.bak`、`LemonCore.c.bak_261219_pre_v116`（均为 v1.15.0 字节 md5 `01898e388e0b4511711497f050c386cc`）。
+
+## 已知限制
+
+1. 现代模式下缺 `_meta`/缺 `clientCapabilities` 由 v1.15 的 -32020 改为 -32602（符合 2026-07-28 规范）；宽松调用方可设 `LEMON_STRICT_META=0` 关闭该校验。
+2. conformance 剩余 28 项为端侧夹具/可选能力豁免（非协议不合法）；完整 37/37 将通过 v1.17 路线图的 `LEMON_CONFORMANCE_PROFILE=1` 测试专用面验证。
+3. Tasks 仍为 legacy 简化语义（T8），仅新增 ISO 8601 墙钟字段与 statusMessage；不提供完整 SEP-2663 续跑/订阅。
+4. `LEMON_STRICT_META` 仅影响现代 2026-07-28 模式请求；legacy 2025-06-18 路径无强制 `_meta` 要求。
