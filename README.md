@@ -1,17 +1,15 @@
 # 小柠檬内核源码仓库
 
-## 🚀 最新发布：LemonCore v1.17.0（2026-12-19）
+## 🚀 最新发布：LemonCore v1.18.0（2026-12-19）
 
-- 发布页：[Releases · v1.17.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.17.0)
-- 发布目录：[releases/v1.17.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.17.0)
-- 源码：[`LemonCore_v117.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/LemonCore_v117.c) ｜ 生产构建：[`lemoncore_v117_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/lemoncore_v117_prod) ｜ 静态构建：[`lemoncore_v117_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.17.0/lemoncore_v117_aarch64)
-- 本次更新（**S1 直通扩容 + L1-a conformance 夹具 + S4 检索加速**）：① S1 `blt_eval` 纯 C 序列解释器覆盖 83 个只读目标工具，运行时命中 81/1312 = 6.17%（v1.16 2.06%），危险/复杂形态整体回落 shell；静态确定性 golden 68/68 mismatch=0，15 个动态内核值工具差异均为实时值/pid 漂移；同机 20 工具延迟 P50 1.356 ms vs 控制 21.094 ms、P95 2.667 ms vs 45.193 ms。② L1-a 新增 `LEMON_CONFORMANCE_PROFILE=1`（默认关闭），官方 conformance requirements 2026-07-28 的 37 个计分 server 场景由 off 10/37 → on **37/37 全绿**。③ S4 `kernel/search` 本地工具 256-bit 字节存在性位图保守预滤，语义不变，真机 1729 工具 1000 请求/侧 P50 2.697→2.242 ms（-16.9%）、P95 9.471→7.336 ms（-22.5%），结果签名 1000/1000 一致；收益中等如实记录。④ S2（响应模板+writev/SIMD）未实施（风险/时间约束，如实否决）。
-- 兼容性：默认无 profile；legacy 2025-06-18 默认、既有 JSON-RPC 方法/HTTP 路由/响应字段语义/工具数 1312+417=1729 不变；无外部依赖，纯 C 自包含。
-- 验证：本地回归 **182/182**；ASAN+UBSAN **182/182**、fuzz **334 cases bad=0 SANITIZER_REPORTS=0**；真机影子 8899/8887 golden 与 S1/S4 延迟对照完成；生产 8788 已部署 v1.17.0（`/version` 1.17.0、`/readyz` local_tools 1312 / upstream_tools 417、protect_self=Y）；设备门禁 quick rc=0（报告 `20261219-212610-内核门禁.txt`）/ full rc=0（报告 `20261219-212859-内核门禁.txt`）。
-- 校验（**生产构建与静态构建分列**）：`lemoncore_v117_prod` = 生产构建 md5 `206a1a3d17130c1c18b93d9016e355c1`（328032 B，即 8788 在线字节，本版与静态构建同字节）｜ `lemoncore_v117_aarch64` = 静态构建 md5 `206a1a3d17130c1c18b93d9016e355c1`（328032 B，zig aarch64-linux-musl -O2 -static -s）｜ `LemonCore_v117.c` md5 `ad28c8a987bbe60fab53141ba8e07a8b`（326586 B）
-- 上一版：v1.16.0（官方 conformance 实跑对齐版）—— 见 [releases/v1.16.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.16.0)
+- 发布页：[Releases · v1.18.0](https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.18.0)
+- 发布目录：[releases/v1.18.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.18.0)
+- 源码：[`LemonCore_v118.c`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.18.0/LemonCore_v118.c) ｜ 生产构建：[`lemoncore_v118_prod`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.18.0/lemoncore_v118_prod) ｜ 静态构建：[`lemoncore_v118_aarch64`](https://github.com/326486/lemon-kernel-opensource/blob/main/releases/v1.18.0/lemoncore_v118_aarch64)
+- 本次更新（**L2-mini 只读观测版 observe-only · 最小 L1.0 ATCB 进程表**）：① 新增常驻只读 `watchd`，只读消费现有 7 个 eBPF pinned maps（手写 `bpf(2)` BPF_OBJ_GET/BPF_MAP_LOOKUP_ELEM；按 ktime 去重、首读基线、64 槽覆盖丢事件以 `overwrite_gaps` 报告；syscount 差分、pidcount 按已 track PID 查询），叠加 `/proc` 采样（stat/cmdline、CPU%、etime、父子/孤儿关系、5 槽轮转+新进程 fast lane，默认 interval 1500ms）。② 空转/异常检测：`idle_cpu_process`（单进程持续 ≥80% CPU）、`idle_cpu_group`（同 pgid 多进程合计 ≥80%）、`long_runner`（≥300s 且 EMA CPU ≥30%）、`orphan_redirect_sh`（孤儿 shell `-c` 且含 `>` 重定向）；输出事件环与 JSONL 审计 `watch_audit.jsonl`。③ 最小 L1.0 ATCB 进程表（pid/ppid/pgid/cmd/start/etime/cpu%/EMA/verdict/evidence 等）通过 `GET /watch` 与 MCP `kernel/watch`（status/events/processes/snapshot/set_mode）只读查询；默认 observe-only，**auto_kill=0、kill_enabled=false、kills 恒 0**，`enforce` 仅输出 `would_freeze` 建议、绝不发信号。④ 真机受控验收：m1121 同型 **10/10 召回**，检测延迟中位 **4.137s**（max 4.208s ≤5s）；默认配置 watchd CPU **0.72% 单核**（40s 静默窗口）；等效 soak 120s（另加 60s 快速配置窗口）samples 增长、RSS 4252KB 与 fd 12 稳定、kills=0、audit_errors=0；7/7 pinned maps 可用，约 1200 个进程可查。⑤ 兼容性：既有 JSON-RPC 方法/HTTP 路由/响应字段语义不变，默认本地回归 **182/182**、ASAN+UBSAN、fuzz **334 cases bad=0**、conformance 与 v1.17 逐项一致（37/37 计分场景）；不改 lemonbpf loader/内核模块，不碰 boot/AVB/dm-verity/SELinux，不引入外部依赖，L3 BPF LSM NO-GO 未做。
+- 校验（**生产构建与静态构建分列**）：`lemoncore_v118_prod` = 生产构建 md5 `51a6506830d48514016ae6316a7a4a2f`（735968 B，即 8788 在线字节；NDK clang API28 aarch64 -O2 -static -s，与静态构建同字节）｜ `lemoncore_v118_aarch64` = 静态构建 md5 `51a6506830d48514016ae6316a7a4a2f`（735968 B）｜ `LemonCore_v118.c` md5 `f2eb3785e988037e57d53b628e0f5b1a`（374605 B）
+- 上一版：v1.17.0（S1 纯 C 直通扩容 + L1-a conformance 夹具 + S4 检索加速）—— 见 [releases/v1.17.0](https://github.com/326486/lemon-kernel-opensource/tree/main/releases/v1.17.0)
 
-> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.16.0` 与 Releases 页为准。
+> 说明：下方为 2026-11-23 校正的历史仓库说明；最新内核以 `releases/v1.18.0` 与 Releases 页为准。
 
 ## 这是什么
 
