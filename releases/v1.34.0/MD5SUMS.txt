@@ -1,0 +1,19 @@
+# LemonCore v1.34.0 (2026-12-20)
+#
+# == 生产构建（8788 在线字节；NDK r28c aarch64-linux-android28-clang -O2）==
+16c84cf0a52a41c0be2935a897b2001e  lemoncore_v134_prod  478840 B  <-- 生产构建（8788 在线字节）
+16c84cf0a52a41c0be2935a897b2001e  lemoncore_v134_aarch64  478840 B  （与生产字节一致）
+#
+# == 源码与打包 ==
+491bf244b8df522a526dfd007ec433b7  LemonCore_v134.c  637324 B
+3d3ee21efc83c712ad76f615cfbfccb0  lemon_full_v261220_public_v134.zip  623021 B
+#
+# == 文档 ==
+5cee9033d5c9104c0ea30671c3b81736  README.md  10046 B
+f5d6f34052db14b8702126f6e36a1852  UPGRADE_REPORT.md  5129 B
+70075525f9f9f53d525381bfb7b88e66  RELEASE_NOTES.md  3161 B
+f5d6f34052db14b8702126f6e36a1852  升级报告.md  5129 B
+70075525f9f9f53d525381bfb7b88e66  发布说明.md  3161 B
+70075525f9f9f53d525381bfb7b88e66  release_body.md  3161 B
+#
+# 注：24h soak deadline 1797792840（2026-12-21 02:54 CST）撰写时未到点，不宣称完成；已确认自动轮转 72h 新截止 1798052040。
