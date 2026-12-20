@@ -1,16 +1,24 @@
 # 小柠檬内核 LemonCore（开源发布）
 
-**最新发布：LemonCore v1.32.0**（2026-12-20）— P0 安全热修：修复本地 8788 MCP HTTP 未鉴权默认映射为 client/readonly 读取凭据/配置的问题；新增非 admin 敏感路径统一防线与 admin confirm；补充 BADFRIEND / CVE-2026-51936 与 BadUSB/U 盘木马对照；完成 127.0.0.1 端口只读归属（8791/8798 内核生态旁路列为下一热修 P0 待办）。
+**最新发布：LemonCore v1.33.0**（2026-12-20）— A 计划彻底完善 + 安全闭环：8791/8798 统一 Bearer 并 live 26/0；conformance 148/31→156/29（剩余全 unscored、0 未知失败）；client/readonly strict 沙箱 + 512MB 内存软限生产灰度（13/0，回退实测 OK）；env token revoke/TTL 全入口一致；L2 observe 余项 0；quick/full 门禁双 0/5 FAIL；24h soak 未到点，已自动轮转 72h 至 1798052040（不宣称完成）。
 
-## 最新版本（v1.32.0）
+## 最新版本（v1.33.0）
+- Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.33.0
+- 发布目录：`releases/v1.33.0/`
+- 源码 md5 `3624f455846dfefa33692d38f2c0e3d9`（630603 B，纯 C 单文件，生产 0600）；生产二进制 md5 `248dce4ffc460e55090c219d799ac6b5`（474424 B，aarch64，build `Dec 20 2026 21:00:06`，NDK r28c -O2）。
+- P0 安全收口：8791 slimproxy（实际生效 v190）改 Bearer-only（热读 `.tokens.json`/SLIM_TOKEN/revoked；无/错 token 401 + AUTH_DENY；SSE 回退鉴权；scope 回退 `none`；工具过滤 fail-closed）；8798 rest_bridge 全部 `/rest/*` 强制 Bearer（noauth 4 路径 + wrong 401，合法 token 28 工具 200，不再无鉴权自动注 root token）；调用方改走带 token 路径。`test_ports_live.py` **26/0**（含 8788 401 -32005、8796/8792 回归；8794 未动；8790 新监听仅记录）。
+- A 计划：conformance 基线 148/31 → **156/29**（JSON Schema 2020-12 8/8、tasks 广告转绿；剩余 24 draft tasks extension + 5 pending x-mcp-header 均为 unscored，计分核心 0 失败、0 未知失败）；影子 8899 strict+软限 **32/0**；生产灰度 **13/0**：client/readonly strict（seccomp=3、uid=65534、ns=1、cpu=2、as=16384、data=64、mmap=128、nproc=16、nofile=64、fsize=16）、`total_mem_mb=512`、soft enabled、kills=0、spawns_exceeded=0；一键回退脚本实测 OK 后重应用；env token revoke/TTL 全入口一致（lifecycle `revoke_scope=all_credentials ttl_scope=all_credentials env_revoke=true env_ttl=true env_rotate=restart_required`；轮换需重启换 env，admin env rotate API 仍拒）；L2 enforce 2 规则、observe 余项 0、kills=0；`bpf_stale_events` 来自 sbx/watch 的 PID `start_ticks==0`（`bpf_pid_mismatch`）或 ktime 早于 `start_ticks`（`bpf_ktime_stale_events`）对账，基线 244 全为 pid_mismatch，非内核异常/丢事件。
+- 验证：本地 `test_v133_local.py` 93/0、`test_v133_sandbox.py` 17/0；ASAN+UBSAN 同两套 93/0、17/0 报告 0；fuzz 334/0/0；conformance 156/29；P0 live 26/0；影子 32/0；真机 `device_accept_v133.py` 61/0（lifecycle env_revoke/env_ttl 实测、96 敏感路径矩阵 leak=False、审计 valid）；门禁 quick **0/5 FAIL RC=0**（`20261220-210430-内核门禁.txt`）、full **0/5 FAIL RC=0**（`20261220-210619-内核门禁.txt`，SEG5 700/700 131.9s 收尾存活；wrapper 需导出 Termux PATH/LD_LIBRARY_PATH）。
+- 部署：`DEPLOY_OK`（v1.32.0→1.33.0）；双备份 `pre_v133f`（core/bin history/LemonCore.c/配置）；`protect_self` 临时 N→恢复 **Y**；supervisor relaunched；源码回写 md5 一致；生产 `/version`=1.33.0 build `Dec 20 2026 21:00:06` pid 29222、`/readyz` 1322/417 ready=true；旧 v1.32.0 可回滚；灰度配置双备份 `pre_gray`（md5 `0d7848f45dad70a75a22d1fde7b24215`）。
+- soak：24h deadline `1797792840`（2026-12-21 02:54 CST）撰写时未到点，**不宣称完成**；已部署 phase-aware `soak_guard_v133.sh`/`soak_watchdog_v133.sh`/`soak_on_24h.sh`（旧 v127 备份 `.bak_pre_v133`）：到点先生成 v1.32 分段统计并追加手机交接文档，随后切入 72h 持续观测，新截止 **1798052040**（2026-12-24 02:54:00 CST）。
+- 遗留：conformance 29 unscored extension/pending；strict 后 root-only 文件需 admin 通道；软限为拒绝新 spawn 的软配额非硬限；env token 轮换需重启；8790 新监听仅记录；L3 NO-GO 不变；红线不变。
+
+## v1.32.0（已发布）
 - Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.32.0
 - 发布目录：`releases/v1.32.0/`
-- 源码 md5 `84eec59969c722ad02b6ede2857e4bff`（626211 B，纯 C 单文件，生产权限 0600）；生产二进制 md5 `8d3fce0c065b32751322a0f2289f1062`（470616 B，aarch64，build `Dec 20 2026 20:19:21`）。
-- 修复：`g_l1_role` 默认/重载为 -1，匿名请求 fail-closed 401 + JSON-RPC -32005；`LEMON_ALLOW_ANON_RO=1` 显式匿名只读 opt-in（受限 tools/list 与 health/version）；`l1_sensitive_path_gate` 对 tools/call 与 kernel/batch 归一化拦截凭据/配置/审计/内部目录，非 admin 拒绝，admin 必须 `confirm=true`；所有 `kernel/*` 要求 admin 通道；保护型 GET 统一 admin；`/watch` 非 admin 只允许 status 且脱敏；`/healthz /metrics /watch?status` 无 token 泄漏；保留 Origin 校验（外部/`null` POST/OPTIONS 403）；新增 `anon_calls/anon_denied/sensitive_path_denied` 指标。
-- 对照：BADFRIEND/CVE-2026-51936 对照手机微信 8.0.80 已修复、内核无 SQL/远程好友输入/自动替换组件路径；BadUSB/U 盘木马对照 adb_enabled=0/adb_wifi=0/development_settings=0/sys.usb.config=mtp、源码 usb/otg/vold/media_rw//mnt/inotify/hotplug/dlopen/autorun 全 0、插件只从 root 保护目录加载；127.0.0.1 端口只读复查 8791/8798 为内核生态本机无鉴权 root 工具面（v1.32 未改，列为 v1.33 P0）。
-- 验证：本机 `test_v132_local.py` 72/0；ASAN+UBSAN 72/0 无报告；fuzz 334/0；影子 8899 `shadow_security_test_v132.py` 55/0（3 角色×6 读工具×8 敏感路径=144 用例）；生产 `device_accept_v132.py` 60/0（2 角色×6×8=96 用例，修复前 200/leak=True → 修复后 401/-32005/leak=False）；生产 L2 probe 9/0（审计 10590/10590 valid）；门禁 quick/full 均 0/5 FAIL 全绿（full 报告 `20261220-202731-内核门禁.txt`，SEG5 700/700 收尾存活）。
-- 部署：`DEPLOY_OK`；`protect_self=Y`；双备份 `pre_v132f`；旧 v1.31.0 可回滚；门禁脚本已加运行时 client token 头并备份 `.bak_v132`。
-- 遗留：24h soak deadline `1797792840`（2026-12-21 02:54 CST）未到点；L3 内核态强制 NO-GO 不变；下一热修 P0 为 8791 slimproxy 本机口与 8798 rest_bridge 强制 Bearer。
+- 源码 md5 `84eec59969c722ad02b6ede2857e4bff`（626211 B）；二进制 md5 `8d3fce0c065b32751322a0f2289f1062`（470616 B，build `Dec 20 2026 20:19:21`）。
+- P0 安全热修：8788 fail-closed 认证（匿名 401 -32005）、非 admin 敏感路径统一防线、admin confirm、/watch 脱敏、Origin/CSRF；BADFRIEND/CVE-2026-51936 与 BadUSB 对照；8791/8798 列为 v1.33 待办。
+- 验证：本地 72/0；ASAN 72/0；fuzz 334/0；影子 55/0；真机 60/0；门禁 quick/full 全绿；`DEPLOY_OK`。
 
 ## 最新版本（v1.31.0）
 - 生产二进制 md5 `6318dc5d95b1f1319fb4b7994b288b92`（941728 B，aarch64 静态，build `Dec 20 2026 19:42:41`）；源码 md5 `81f11b06417491b2e77922b7ff9c45fb`（618865 B，纯 C 单文件，生产权限 0600）。
