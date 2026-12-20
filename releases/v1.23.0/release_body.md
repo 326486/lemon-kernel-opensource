@@ -1,0 +1,1 @@
+v1.23.0：ATCB recon_mismatch 根因修复（PID 复用分离）、watchd CPU 降到 0.95% 单核（m1121 10/10 中位 4.136s）、L2 policy/配额/token revoke 0600 持久化、显式 revoke 审计与只读约束。单测/回归/ASAN+UBSAN/fuzz 334 bad=0/conformance 37/37 全过；生产 8788 审计 2390/2390 valid、recon_mismatch=0、kills=0。24h soak 仍在跑（约 12-21 02:38 到点）。详见 UPGRADE_REPORT.md 与 MD5SUMS.txt。
