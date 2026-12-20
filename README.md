@@ -1,8 +1,21 @@
 # 小柠檬内核 LemonCore（开源发布）
 
-**最新发布：LemonCore v1.34.0**（2026-12-20）— A 路线剩余 20% 收口：env admin/client token 热轮换（真机 18/0，旧 401/新全入口 200，无重启）；日志自动轮转保 l1_audit 哈希链 + supervisor 探针回归入 preflight/验收/部署校验；多并发/多级子孙内存记账 28/0、512MB 软限拒新 spawn、kills=0；端口基线 28/0、只读面 26/0；conformance 156/29（29 全 unscored，0 未知失败）；灰度前后 quick/full 全 RC=0；24h soak 未到点不宣称完成。
+**最新发布：LemonCore v1.35.0**（2026-12-20）— file client token 热轮换收尾（`rotate_client` 真机 25/0，旧 401/新全入口 200，无需重启）；`/sandbox` 增加软限命中/活跃 spawn 峰值/按角色内存可观测字段；性能复核（m1121 median 2.969s、watchd CPU 0.42%、启动 P95 14.45ms/工具 P95 123.18ms）；认证/HTTP/JSON/路径穿越/并发安全负例 shadow 59/0 + production 50/0 = 109/0；conformance 156/29（29 unscored）；灰度前后 quick/full 四次门禁 RC=0；soak 24h 未到点不宣称完成。
 
-## 最新版本（v1.34.0）
+## 最新版本（v1.35.0）
+- Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.35.0
+- 发布目录：`releases/v1.35.0/`
+- 源码 md5 `2fe5c857bcc3a80d91bd65012bc9c9ba`（649125 B，纯 C 单文件，生产 0600）；生产二进制 md5 `c54bbb70fa32ad711479b99fb64ab578`（486744 B，aarch64，build `Dec 20 2026 22:53:14`，NDK r28c -O2）。
+- **rotate_client 热轮换**：`kernel/token action=rotate_client name=<file client>`（admin 调用）仅支持 file role=0 client token（admin/env/readonly/未知负例明确）；flock + tmp O_EXCL 0600 + fsync + rename 原子改写 `.l1_client_tokens`（保留其他行/剥离旧后缀/失败不截断），64-hex 新 token、内存/TTL 更新；同步 `.tokens.json write`（root/readonly/unlimited/revoked 不动、0600）；`/tokens`+`/metrics` lifecycle `file_rotate=hot file_rotate_scope=all_credentials`；审计只记指纹无明文。真机 `rotate_client_v135.py` **25/0**：old fp `b2a31a1c6292`→new fp `b0500c19a57d`，旧 write fp `20fb5dce3bbf`；8788 old 401/新 MCP 200 tools=69、strict client `file_cat` 允许、`kernel/diag` new 仍 -32005；8791/8792 `/mcp` 与 8798 `/rest/health` `/rest/tools` old 401/新 200；旧 write 全 401；`protect_self` 临时 N→恢复 Y；备份 0600。
+- **/sandbox 可观测**：新增 `active_spawns_peak`、`soft_limit_hits`、`last_soft_reject_ms`、`last_soft_reject_total_kb`、`last_soft_reject_limit_mb`、`role_memory.client/readonly/admin`（active/active_peak/rss_peak_kb）；软限拒新 spawn 同步计数、kills=0。本地/ASAN sandbox **33/0**（M19-M23）；影子 strict **71/0**；生产观测 `active_spawns_peak=1`、`role_memory.client.active_peak=1`、`rss_peak_kb=total_rss_peak_kb=19592`、`soft_limit_hits=0`、`spawns_exceeded=0`、`kills=0`（内置 file_cat 不触本地 spawn 的边界口径，影子已实测软限命中）；seccomp/strict 进一步收紧仅影子评估，未改生产策略/预设。
+- **性能复核**：m1121 10 轮 **10/10**，延迟 `[2.918, 2.97, 2.976, 2.985, 2.928, 3.005, 2.932, 2.977, 2.968, 2.968]`，median **2.969s** max **3.005s**（v1.31 基线 2.952s/3.010s；v1.33 无记录）；watchd CPU **0.42%**（600.0s，max interval 0.45%，RSS 6244–6244 KB，fds max 12，Δsamples 374；v1.31 基线 0.592%/0.667%/RSS 5448–5576/fds12/Δ372，v1.33 无记录）；隔离启动 15/15 P95 **14.45ms**（median 12.43ms），生产 strict client `file_cat` 150/150 P95 **123.18ms**（median 113.31ms）（新基线，无历史同口径）；m1121 较 v1.31 +0.017s 持平，watchd CPU 更低、fds 持平，RSS 高约 0.7MB（如实记录）；无延迟/CPU 回退。
+- **安全负例/fuzz**：`security_fuzz_v135.py` 影子 59/0 + 生产 50/0 = **109/0**；anon/错/畸形 Authorization 全部 401，TTL 1ms 过期 401/清零 200、revoke 401/unrevoke 200、旧 rotate token 401；raw 8KB URL 414、64KB header 200、坏行 404、非法/负/超大 CL 400/400/413、1MB body 无 5xx、9 组畸形 JSON <500；路径穿越 132 案例无 5xx/无泄漏/存活（客户端穿越 `.l1_admin_token` 得 `[denied]`）；4 种非法 Origin POST/OPTIONS 403；并发 20×12=240 无 5xx；生产 audit valid、alive。
+- **验证数字**：本地 `test_v135_local.py` **160/0**、`test_v135_sandbox.py` **33/0**；ASAN+UBSAN 同两套 160/0、33/0、报告 0；fuzz 334 bad=0 SANITIZER_REPORTS=0 alive=True；conformance **156/29**（29 unscored，不称全绿）；影子 71/0；真机 `device_accept_v135.py` **65/0**；rotate 25/0；端口 28/0；只读 26/0；灰度 13/0。
+- **门禁/部署**：pre-gray quick `20261220-230018-内核门禁.txt` RC=0、full `20261220-230058-内核门禁.txt` RC=0；post-gray quick `20261220-230203-内核门禁.txt` RC=0、full `20261220-230242-内核门禁.txt` RC=0（均 0/5 FAIL）。`DEPLOY_OK`（v1.34.0→1.35.0），双备份 tag `261220_pre_v135`（core/bin history/LemonCore.c/super/gate/配置）；`protect_self` N→**Y**；supervisor relaunch、probe_rc=0；生产 `/version` 1.35.0 build `Dec 20 2026 22:53:14` pid 18660、`/readyz` 1322/417 ready=true；旧 v1.34.0 可回滚。
+- **soak**：24h deadline `1797792840`（2026-12-21 02:54 CST）撰写约 23:20 CST **未到点，不宣称完成**；guard/watchdog/collector 5807/5999/5812 未重启；部署采样连续 22:58:47 v1.34.0→22:59:47 v1.35.0，无缺口，audit_errors=0 kills=0；到点自动统计 v1.32 分段写交接文档并切 72h **1798052040**（2026-12-24 02:54 CST），未到新截止不宣称完成。
+- **红线**：不碰 boot/AVB/dm-verity/SELinux/bpf loader/模块/pinned maps；不自动杀进程；纯 C 单文件；发布脱敏。
+
+## v1.34.0（已发布）
 - Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.34.0
 - 发布目录：`releases/v1.34.0/`
 - 源码 md5 `491bf244b8df522a526dfd007ec433b7`（637324 B，纯 C 单文件，生产 0600）；生产二进制 md5 `16c84cf0a52a41c0be2935a897b2001e`（478840 B，aarch64，build `Dec 20 2026 22:16:52`，NDK r28c -O2）。
