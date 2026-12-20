@@ -1,8 +1,22 @@
 # 小柠檬内核 LemonCore（开源发布）
 
-**最新发布：LemonCore v1.33.0**（2026-12-20）— A 计划彻底完善 + 安全闭环：8791/8798 统一 Bearer 并 live 26/0；conformance 148/31→156/29（剩余全 unscored、0 未知失败）；client/readonly strict 沙箱 + 512MB 内存软限生产灰度（13/0，回退实测 OK）；env token revoke/TTL 全入口一致；L2 observe 余项 0；quick/full 门禁双 0/5 FAIL；24h soak 未到点，已自动轮转 72h 至 1798052040（不宣称完成）。
+**最新发布：LemonCore v1.34.0**（2026-12-20）— A 路线剩余 20% 收口：env admin/client token 热轮换（真机 18/0，旧 401/新全入口 200，无重启）；日志自动轮转保 l1_audit 哈希链 + supervisor 探针回归入 preflight/验收/部署校验；多并发/多级子孙内存记账 28/0、512MB 软限拒新 spawn、kills=0；端口基线 28/0、只读面 26/0；conformance 156/29（29 全 unscored，0 未知失败）；灰度前后 quick/full 全 RC=0；24h soak 未到点不宣称完成。
 
-## 最新版本（v1.33.0）
+## 最新版本（v1.34.0）
+- Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.34.0
+- 发布目录：`releases/v1.34.0/`
+- 源码 md5 `491bf244b8df522a526dfd007ec433b7`（637324 B，纯 C 单文件，生产 0600）；生产二进制 md5 `16c84cf0a52a41c0be2935a897b2001e`（478840 B，aarch64，build `Dec 20 2026 22:16:52`，NDK r28c -O2）。
+- **令牌热轮换**：`token_override.conf`（0600，override>env，重启仍生效）；`kernel/token rotate_admin`（env→override；file→原子写 `.l1_admin_token`）与 `action=rotate name=<env client>`（64-hex，缓冲 64→96）；`/tokens`+`/metrics` lifecycle `env_rotate=hot env_rotate_scope=all_credentials`；revoke/TTL 全入口一致；审计仅 fp 无明文。真机 `token_rotate_v134.py` **18/0**：old fp `48a3159b0339`→new fp `38d3c9603055`，8788/8791/8792/8798/8796/MCP/kernel/L2 全部旧 401 新 200；`.tokens.json` root 原子同步、`.unlimited_token_doubao` 未动。
+- **门禁与运维固化**：`lc_log_rotate.sh` >20MB 自动归档 toolout/watch_audit/osense_kill（实测 before_kb=18035、196 文件、truncated 2、l1_audit md5 `db3dca7458bbf623fff242701a4f13c0` 前后不变）；supervisor 每 300s 调用；`lc_super_probe_check.sh`（接受 `-32005/unauthorized`，3 次重试，unset LD_LIBRARY_PATH）进门禁 preflight 与验收；`deploy_v1340.sh` 校验/安装 super.sh（md5 `0ef7096300bee6e496c45620133b51c9`）、gate（md5 `98c5f5691de3123edbccc5f5efbedaad`）与 helpers。
+- **沙箱/内存记账**：`total_rss_peak_kb` 新增；活跃 spawn 刷新（>80ms/<=0 重算树 RSS）；`total_mem_mb` 软限对所有活跃 spawn 生效并拒绝新 spawn；`test_v134_sandbox.py` **28/0**（并发双 30MB → 第三拒、peak 跟踪、两并发完成、kills=0、归零；多级子孙 24MB peak）；影子 8899 **49/0**；生产灰度 **13/0**（strict、512MB、soft enabled、kills=0、peak=18016 KB）；seccomp/uid 进一步收紧评估后保持现有 strict 预设。
+- **端口/只读入口**：`test_ports_v134.py` **28/0**（8788/8791/8792/8798/8796 noauth/wrong 401 + valid 200）；8790 listener pid 28568 `lemon-kernel-ma` exe `/system/bin/app_process64` 无鉴权 tools/list 200，独立手机侧 manager 仅记录不改；8794 pid 19409 非内核未动；`readonly_surface_v134.py` **26/0**（resources/read、tasks/*、Origin evil/null 403、loopback 允许、/watch /metrics 无泄漏）。
+- **conformance/审计尾项**：**156 passed / 29 failed**（与 v1.33 持平；29 全 unscored：24 draft tasks extension + 5 pending x-mcp-header；6 skipped/1 info；scored 0 失败、0 未知失败，不称全绿）。保留项：file client token 旋转需外部改写文件；env override 文件；8790 仅记录；L3 NO-GO 不变。
+- **验证数字**：本地 `test_v134_local.py` **128/0**、`test_v134_sandbox.py` **28/0**；ASAN+UBSAN 同两套 128/0、28/0，报告 0；fuzz 334 bad=0 SANITIZER_REPORTS=0；conformance 156/29；影子 49/0；真机 `device_accept_v134.py` **65/0**；token 18/0；端口 28/0；只读 26/0；灰度 13/0；门禁灰度前 quick `20261220-222534-内核门禁.txt` RC=0、full `20261220-222617-内核门禁.txt` RC=0；灰度后 quick `20261220-222812-内核门禁.txt` RC=0、full `20261220-222857-内核门禁.txt` RC=0（均 0/5 FAIL，含 PREFLIGHT）。
+- **部署**：`DEPLOY_OK`（v1.33.0→1.34.0）；双备份 tag `261220_pre_v134`（core/bin history/LemonCore.c/super/gate/配置）；`protect_self` N→**Y**；supervisor relaunch、probe_rc=0；生产 `/version`=1.34.0 build `Dec 20 2026 22:16:52` pid 3498、`/readyz` 1322/417 ready=true；旧 v1.33.0 可回滚。
+- **soak**：24h deadline `1797792840`（2026-12-21 02:54 CST）未到点，**不宣称完成**；phase-aware guard/watchdog（pid 5807/5999 未重启）确认到点先统计 v1.32 分段写手机交接文档并切 72h **1798052040**（2026-12-24 02:54 CST）；部署跨版本采样连续 22:21:47 v1.33.0→22:22:47 v1.34.0，无缺口，audit_errors=0 kills=0。
+- **红线**：不碰 boot/AVB/dm-verity/SELinux/bpf loader/模块/pinned maps；不自动杀进程；纯 C 单文件；发布脱敏。
+
+## v1.33.0（已发布）
 - Release：https://github.com/326486/lemon-kernel-opensource/releases/tag/v1.33.0
 - 发布目录：`releases/v1.33.0/`
 - 源码 md5 `3624f455846dfefa33692d38f2c0e3d9`（630603 B，纯 C 单文件，生产 0600）；生产二进制 md5 `248dce4ffc460e55090c219d799ac6b5`（474424 B，aarch64，build `Dec 20 2026 21:00:06`，NDK r28c -O2）。
