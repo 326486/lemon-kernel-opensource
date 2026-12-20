@@ -1,0 +1,19 @@
+# LemonCore v1.29.0 (2026-12-20)
+#
+# == 生产构建（8788 在线字节；NDK r28c aarch64-linux-android -O2 -static -s）==
+cbd59f993b55bff54597aaee2952b41d  lemoncore_v129_prod  888896 B  <-- 生产构建（8788 在线字节）
+cbd59f993b55bff54597aaee2952b41d  lemoncore_v129_aarch64  888896 B  （与生产字节一致）
+#
+# == 源码与打包 ==
+76a3ac5c2bb944283b7a52872fa152aa  LemonCore_v129.c  604769 B
+ac90de1912edc2994b787bd33169bcfb  lemon_full_v261220_public_v129.zip  1016507 B
+#
+# == 文档 ==
+b0af31fcbe4a53c0eca8185697dd2bf3  README.md  3681 B
+5f6c859fc0fb3ffb4934b873a91f3cce  UPGRADE_REPORT.md  3238 B
+f2fbf21dec39a07fed4a03130ccb30db  RELEASE_NOTES.md  3299 B
+5f6c859fc0fb3ffb4934b873a91f3cce  升级报告.md  3238 B
+f2fbf21dec39a07fed4a03130ccb30db  发布说明.md  3299 B
+f2fbf21dec39a07fed4a03130ccb30db  release_body.md  3299 B
+#
+# 注：两份二进制同字节（同一 NDK 静态构建已部署生产并完成全部实测）；24h soak deadline 1797792840（2026-12-21 02:54 CST）未到点，不宣称完成。
