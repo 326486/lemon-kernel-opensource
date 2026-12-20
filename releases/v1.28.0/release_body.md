@@ -13,5 +13,5 @@ v1.28.0 为**审计闭环 + 角色化沙箱 + L2 enforce 端到端**版本，红
 - 影子 8899：35/35 PASS、`NO_8899_LISTEN`；严格 tester 验证角色覆盖、白名单负例、L2 deny/quarantine、回滚；生产配置已恢复/保留备份。
 - 生产 8788：1.28.0 build `Dec 20 2026 16:53:18`；二进制 md5 `10b2e9ad09332faca6ac0468d849172e`、源码 md5 `dea88166f73bd8cf1c46f65b6449ad29`（0600）；`device_accept_v128.py` 10/10；m1121 10/10 中位 **2.964s**（v1.27 2.965s，不回退），max 3.005s；`/sandbox` base off + client/readonly standard + 0 hardening failures；production client `shadow_status` = `[exit=3] daemon_down`。
 - 门禁：quick `20261220-165615-内核门禁.txt` 通过（0/5 FAIL）；full `20261220-165939-内核门禁.txt` 通过（0/5 FAIL，SEG5 700/700 165.5s，SEG4B 0、SEG4D 128/0、收尾存活）；先轮转日志 <20MB。
-- watchd CPU 600s 长窗：`__CPU__`。
+- watchd CPU 600s 长窗：`overall **0.573%**（≤0.9%），各分钟区间 **0.483%–0.717%**（avg 0.573%，max 0.717%，目标 ≤1.0%），RSS 3976KB 恒定，fds 12，scan_ms_avg 10.22–10.78ms（首 10.78，末 10.29），watch_samples_delta 373；observer pid 25632，600.0s / 10 个 60s 子样本；对照 v1.27 基线 overall 0.767%、区间 0.583–0.933%、RSS 5644KB、scan_ms_avg 13.03–14.73ms，CPU 与内存均不回退且更低`。
 - 24h soak：截至 2026-12-20 17:07:52 快照 841 行 bad=0（v1.28 段 38 行，audit_errors=0 kills=0 evictions=0）；deadline `1797792840` 未到点，不宣称 24h 完成。

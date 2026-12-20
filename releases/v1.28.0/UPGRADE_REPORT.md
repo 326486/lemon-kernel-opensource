@@ -39,7 +39,7 @@ v1.28.0 聚焦 **只读审计闭环 + 角色化沙箱 + L2 enforce 端到端**�
 - 生产 client 实测：用 `ops` client token 调 `shadow_status` 返回 `[exit=3] {"ok":false,"err":"daemon_down"}` HTTP 200 0.44s；无 link error，证明 standard 生效（admin 同为 daemon_down）。
 
 ## 五、watchd CPU 长窗
-- 生产 8788 watch observer pid 由最新部署确定，`cpu_long_v128.py` 600s/60s 采样，结果：`__CPU__`。
+- 生产 8788 watch observer pid 由最新部署确定，`cpu_long_v128.py` 600s/60s 采样，结果：`overall **0.573%**（≤0.9%），各分钟区间 **0.483%–0.717%**（avg 0.573%，max 0.717%，目标 ≤1.0%），RSS 3976KB 恒定，fds 12，scan_ms_avg 10.22–10.78ms（首 10.78，末 10.29），watch_samples_delta 373；observer pid 25632，600.0s / 10 个 60s 子样本；对照 v1.27 基线 overall 0.767%、区间 0.583–0.933%、RSS 5644KB、scan_ms_avg 13.03–14.73ms，CPU 与内存均不回退且更低`。
 
 ## 六、门禁
 - 门禁前轮转日志（`start_gateq_v124.sh` 备份并截断 watch_audit，logs 约 10MB <20MB）。
